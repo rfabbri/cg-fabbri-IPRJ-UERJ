@@ -577,8 +577,8 @@ public:
 private:
     std::array<float, 4> clearColor_; // Cor RGBA do fundo azul-escuro da cena
     std::array<float, 3> letterRgb_;  // Cor RGB branco-marfim suave da letra "J"
-    float triangleAlpha_ = 0.95f;     // Alta opacidade: garante triângulo dominante
-    float letterAlpha_ = 0.20f;       // Baixa opacidade: garante letra translúcida sutil
+    float triangleAlpha_ = 0.90f;     // Alta opacidade (~90%): garante triângulo dominante
+    float letterAlpha_ = 0.35f;       // Opacidade moderada: letra mais visível mantendo triângulo dominante
 };
 
 // ----------------------------------------------------------------------------
@@ -944,8 +944,8 @@ public:
                 "Inconsistência de composição: o triângulo precisa ser mais opaco que a letra.");
         }
 
-        composer.addLayer(std::move(triangle));
         composer.addLayer(std::move(letterJ));
+        composer.addLayer(std::move(triangle));
         return composer;
     }
 

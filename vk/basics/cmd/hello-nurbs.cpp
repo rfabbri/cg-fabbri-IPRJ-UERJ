@@ -682,8 +682,8 @@ public:
 private:
     std::array<float, 4> clearColor_; // Cor RGBA do fundo azul-escuro da cena
     std::array<float, 3> letterRgb_;  // Cor RGB branco-marfim suave da letra "J"
-    float triangleAlpha_ = 0.95f;     // Alta opacidade: garante triângulo dominante
-    float letterAlpha_ = 0.20f;       // Baixa opacidade: garante letra translúcida sutil
+    float triangleAlpha_ = 0.90f;     // Alta opacidade (~90%): garante triângulo dominante
+    float letterAlpha_ = 0.35f;       // Opacidade moderada: letra mais visível mantendo triângulo dominante
 };
 
 // ----------------------------------------------------------------------------
@@ -892,6 +892,15 @@ private:
 // ----------------------------------------------------------------------------
 class NurbsCurve3D {
 public:
+    static inline float viewTolerance_ = 0.002f;
+
+    // Atualiza a tolerância de subdivisão adaptativa conforme o zoom da câmera (View-Adaptive Rendering).
+    static void setViewTolerance(float zoom) {
+        viewTolerance_ = std::clamp(0.0009f * zoom, 0.0003f, 0.015f);
+    }
+
+    static float viewTolerance() { return viewTolerance_; }
+
     struct ControlPoint {
         float x, y, z;
         float weight;
@@ -1040,29 +1049,29 @@ public:
         auto emitTri = [](std::vector<Vertex>& dst, const Vertex& v0, const Vertex& v1, const Vertex& v2) {
             appendTriangle(dst, v0, v1, v2);
         };
-        const float halfW = 0.032f;
+        const float halfW = 0.010f; // Linhas finas para a letra J
 
-        // Barra superior do "J" (spline linear/quadrática à esquerda em x = [-0.30, -0.08])
+        // Barra superior do "J" (spline linear/quadrática à esquerda em x = [-0.30, -0.08], z = 0.15f atrás do triângulo)
         const std::vector<NurbsCurve3D::ControlPoint> topBarCps = {
-            {-0.30f, -0.26f, 0.01f, 1.0f},
-            {-0.19f, -0.26f, 0.01f, 1.0f},
-            {-0.08f, -0.26f, 0.01f, 1.0f},
+            {-0.30f, -0.26f, 0.15f, 1.0f},
+            {-0.19f, -0.26f, 0.15f, 1.0f},
+            {-0.08f, -0.26f, 0.15f, 1.0f},
         };
         const std::vector<float> topBarKnots = {0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
-        const auto topPts = NurbsCurve3D::tessellateAdaptive(topBarCps, topBarKnots, 2, 0.002f, 6);
+        const auto topPts = NurbsCurve3D::tessellateAdaptive(topBarCps, topBarKnots, 2, NurbsCurve3D::viewTolerance(), 6);
         NurbsCurve3D::appendAdaptiveRibbon(out, topPts, halfW, r_, g_, b_, alpha_, emitTri);
 
-        // Haste vertical + gancho curvo em "U" do "J" via NURBS cúbica racional
+        // Haste vertical + gancho curvo em "U" do "J" via NURBS cúbica racional (z = 0.15f atrás do triângulo)
         const std::vector<NurbsCurve3D::ControlPoint> hookCps = {
-            {-0.16f, -0.26f, 0.01f, 1.0f},
-            {-0.16f,  0.00f, 0.01f, 1.0f},
-            {-0.16f,  0.26f, 0.01f, 1.0f},
-            {-0.26f,  0.34f, 0.01f, 1.4f}, // Peso > 1 acentua a curvatura do gancho
-            {-0.36f,  0.26f, 0.01f, 1.0f},
-            {-0.36f,  0.14f, 0.01f, 1.0f},
+            {-0.16f, -0.26f, 0.15f, 1.0f},
+            {-0.16f,  0.00f, 0.15f, 1.0f},
+            {-0.16f,  0.26f, 0.15f, 1.0f},
+            {-0.26f,  0.34f, 0.15f, 1.4f}, // Peso > 1 acentua a curvatura do gancho
+            {-0.36f,  0.26f, 0.15f, 1.0f},
+            {-0.36f,  0.14f, 0.15f, 1.0f},
         };
         const std::vector<float> hookKnots = {0.0f, 0.0f, 0.0f, 0.0f, 0.33f, 0.66f, 1.0f, 1.0f, 1.0f, 1.0f};
-        const auto hookPts = NurbsCurve3D::tessellateAdaptive(hookCps, hookKnots, 3, 0.002f, 7);
+        const auto hookPts = NurbsCurve3D::tessellateAdaptive(hookCps, hookKnots, 3, NurbsCurve3D::viewTolerance(), 7);
         NurbsCurve3D::appendAdaptiveRibbon(out, hookPts, halfW, r_, g_, b_, alpha_, emitTri);
     }
 
@@ -1207,18 +1216,18 @@ public:
         auto emitTri = [](std::vector<Vertex>& dst, const Vertex& v0, const Vertex& v1, const Vertex& v2) {
             appendTriangle(dst, v0, v1, v2);
         };
-        const float halfW = 0.032f;
+        const float halfW = 0.008f; // Linhas finas sem superfície preenchida para a letra V
 
-        // Curva NURBS da letra "V": desce de (0.06, -0.26) até (0.20, 0.28) e sobe até (0.34, -0.26)
+        // Curva NURBS normal da letra "V" (z = 0.15f atrás do triângulo)
         const std::vector<NurbsCurve3D::ControlPoint> vCps = {
-            {0.06f, -0.26f, 0.01f, 1.0f},
-            {0.13f,  0.02f, 0.01f, 1.0f},
-            {0.20f,  0.30f, 0.01f, 2.5f}, // Peso alto no vértice inferior para vértice nítido com transição suave
-            {0.27f,  0.02f, 0.01f, 1.0f},
-            {0.34f, -0.26f, 0.01f, 1.0f},
+            {0.06f, -0.26f, 0.15f, 1.0f},
+            {0.13f,  0.02f, 0.15f, 1.0f},
+            {0.20f,  0.30f, 0.15f, 2.5f},
+            {0.27f,  0.02f, 0.15f, 1.0f},
+            {0.34f, -0.26f, 0.15f, 1.0f},
         };
         const std::vector<float> vKnots = {0.0f, 0.0f, 0.0f, 0.35f, 0.65f, 1.0f, 1.0f, 1.0f};
-        const auto vPts = NurbsCurve3D::tessellateAdaptive(vCps, vKnots, 2, 0.002f, 7);
+        const auto vPts = NurbsCurve3D::tessellateAdaptive(vCps, vKnots, 2, NurbsCurve3D::viewTolerance(), 7);
         NurbsCurve3D::appendAdaptiveRibbon(out, vPts, halfW, r_, g_, b_, alpha_, emitTri);
     }
 
@@ -1281,9 +1290,9 @@ public:
                 "Inconsistência de composição: o triângulo precisa ser mais opaco que as letras.");
         }
 
-        composer.addLayer(std::move(triangle));
         composer.addLayer(std::move(letterJ));
         composer.addLayer(std::move(letterV));
+        composer.addLayer(std::move(triangle));
         return composer;
     }
 
@@ -2383,8 +2392,20 @@ private:
     // Como funciona: processa eventos X11 e desenha quadros em ciclo até
     //   `window_.shouldClose()` tornar-se verdadeiro; ao sair, espera a GPU terminar.
     void mainLoop() {
+        float prevZoom = window_.zoom();
         while (!window_.shouldClose()) {
             window_.pollEvents();
+
+            // [VIEW-ADAPTIVE RENDERING] Recalcula a tesselação NURBS quando o zoom muda.
+            const float curZoom = window_.zoom();
+            if (std::abs(curZoom - prevZoom) > 1e-4f) {
+                prevZoom = curZoom;
+                NurbsCurve3D::setViewTolerance(curZoom);
+                vkDeviceWaitIdle(context_.device());
+                vertexBuffer_.cleanup(context_.device());
+                const auto updatedVertices = SceneComposer::createDefaultScene(visibilityRule_).buildAllVertices();
+                vertexBuffer_.upload(context_, updatedVertices);
+            }
             if (window_.shouldClose()) {
                 break;
             }
