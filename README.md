@@ -400,7 +400,7 @@ Teoria
       dia de atividades
 - Fazer tutorial oficial do Vulkan e entendimento do seus codigos ate o momento
 
-### Tarefa e Aula 7 sex11dez26 (Under construction): teoria de vulkan, entendimento de codigo
+### Tarefa e Aula 7 sex11dez26: teoria de vulkan, entendimento de codigo
 7.1) Todo aluno deve ter enviado pull-request com as tarefas anteriores.
 Caso ainda nao tiver sido feito, sera descontado pontuacao equivalente a 1 aula
 7.2) Sera feito um questionario sobre conceitos basicos de Vulkan de acordo com
@@ -408,14 +408,48 @@ Caso ainda nao tiver sido feito, sera descontado pontuacao equivalente a 1 aula
 7.3) Sera dado bonus de +1 atividade aos alunos que ja leram sobre tutorial de
 vulkan e acertarem pergunta feita pelo professor.
 7.4) Incorporar o repositorio do professor que integrou as solucoes ate o
-momento com codigo definitivo
+momento com codigo definitivo (Pendencia para P1)
 7.5) Assinar o repositorio oficial da disciplina no github (Watch)
 
 Teoria
-- Sera dada teoria sobe vulkan, explicando os codigos vistos ate o momento
+- Teoria sobe vulkan
+    - Visao geral
+        - Command processor no resumo de hardware -> SPI -> WGP(DCU/SM)
+        - Filas / Queues
+            - Cada elemento das filas = Command Buffer
+            - Tipos: graphics, compute, transfer, video decode, video encode,
+              optical flow accelerator (OFA)
+            - Flags e ids de filas
+        - Geralmente cada CB atrelado a 1 imagem sendo renderizada
+        - Diversos niveis de paralelismo
+            - Gerenciado em software, hardware, e/ou meio-termo (driver, firmware)
+        - Sincronizacao: Barreiras, Semafaros, Fences: 
+            - Quase tudo na GPU executa concorrentemente em varios niveis, a nao
+              ser que seja dito o contrario (sincronizacao explicita)
+            - GPU-GPU em varios niveis
+            - CPU-GPU
+        - Swapchain
+        - Attachments
+        - Estados de um CB
+        - Exemplo de um CB para o renderizador de triangulo
+        - Pipeline Vulkan
+            - Construido e configurado, depois "baked"
+            - Bind dentro do CB
+        - Frame loop na CPU: wait, acquire, submit, present
+        - Renderizacao Dinamica
+            - Conceito abstrato de render pass
+    - Explicando os codigos vistos ate o momento (Pendencia para P1)
 
-OBS: 
-    - aula under construction
+#### Diario de aula
+- Reiterado o que caira na P1
+- Frisada necessidade de estudar material: 
+    - Video AMD
+    - Notas de aula do quadro do professor
+    - Site animado fremalab (ver acima)
+    - Video resumo vulkan
+    - Tutorial oficial vulkan da Khronos
+    - Etc visto acima
+- Em aula foi praticado com alunos exemplos de questoes que podem cair em aula.
 
 ## TODO
 - abrir ticket de suporte IPRJ (alunos tambem devem): https://atendimento.iprj.uerj.br
