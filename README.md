@@ -401,6 +401,7 @@ Teoria
 - Fazer tutorial oficial do Vulkan e entendimento do seus codigos ate o momento
 
 ### Tarefa e Aula 7 sex11dez26: teoria de vulkan, entendimento de codigo
+
 7.1) Todo aluno deve ter enviado pull-request com as tarefas anteriores.
 Caso ainda nao tiver sido feito, sera descontado pontuacao equivalente a 1 aula
 7.2) Sera feito um questionario sobre conceitos basicos de Vulkan de acordo com
@@ -450,6 +451,76 @@ Teoria
     - Tutorial oficial vulkan da Khronos
     - Etc visto acima
 - Em aula foi praticado com alunos exemplos de questoes que podem cair em aula.
+
+### Tarefa e Aula 8, Prova 1 qua16dez26: teoria de vulkan, entendimento de codigo
+- Tarefa: 
+    - Realizar a prova em casa
+    - Aprofundar no tutorial vulkan da Khronos alem da prova
+
+### Tarefa e Aula 9 sex18dez26: renderizcao nao-fotorealistica nao-linear
+
+
+Objetivo 1) renderizacao nao-fotorealistica com regras nao-lineares de efeitos
+Objetivo 2) efeitos basicos para escrita de um jogo original durante as ferias
+Objetivo 3) multiplas viewports simulando jogos com multiplas vistas, mapas, etc
+Objetivo 4) avaliar capacidade da GPU, expressividade do vulkan, e limites da IA
+
+
+9.1) Retomar projeto da aula passaa: triangulo, duas letras (incial + letra V), NURBS,
+transparencia, renderizacao adaptativa, print de oclusao para uma das extremidades da letra V
+Arquivo hello-npr.cpp (NPR = non-photorealistic rendering).
+
+9.2) Substituiir a impressao de frente/tras/fora por mudancas nao-lineares de cores e tamanhos
+    - Frente: circulo maior, verde
+    - Tras: circulo pontual pequeno, vermelho
+    - Fora: ponto pequeno em cor cinza
+
+(Recomendo ja iniciar 8.4 aqui caso 8.3 fique dificil)
+9.3) Simular triangulo como see fosse uma lente com efeito estiliizado
+nao-fotorealistico (por exemplo, estilo vidro fume futurista, mas com regras
+simples, diretas e nao-lineares)
+    8.3.1) As partes ocluidas das curvas (letras) terao outra cor (azul escuro)
+    e as partes nao-cluidas serao mais grossas
+    8.3.2) As partes ocluidas tem um fator de deslocamento de 5 pixels para
+    esquerda
+
+9.4) Renderizar 4 viewports diferentes am angulos diferentes
+    - controle do mouse deve controlar todas viewports simultaneamente
+
+
+Teoria
+- Foi passada teoria de matrizes e transformacoes geometricas, conceito por tras
+  do SVD (matrizes e multiplicacao usual realizam rotacoes, reflexcoes e
+  esticamentos). A aula culminou na formula fundamental de coordenadas
+  de vetores e matrizes:
+                        [L(v)]_B = [L]_A^B [v]_A
+
+  onde A é uma base da entrada da transformacao L, B uma base de saida,
+  v um vetor simbolico-geometrico, L(v) o vetor trasformado, e colchetes
+  representam as coordenadas (representacoes numericas) de cada objeto relativos
+  às bases A e B.
+
+#### Bonus para as ferias
+
+Programar um videogame usando todos os elementos de renderizacao
+customizada vistos ate o momento
+
+- Valendo ate 4 pontos extras na P1, com correcao a criterio do professor.
+- Usar Vulkan
+- Sugiro SDL3
+- Correcao sera exigente por ser permitido uso de IA/LLMs e por ser uma
+  atividade valendo pontos extras.
+- Se divirtam nas ferias!
+
+#### Diario de aula
+- Ao menos dois alunos fizeram todos os itens sem problemas.
+- O efeito resultante ficou como um vidro fume futuristico, bastante agradavel.
+- Com todos os efeitos e apenas 1 triangulo ainda executou rapido nas GPUs
+  simples do laboratorio
+- Teoria acima foi passada durante os ultimos aprox. 1h30min de aula
+
+
+
 
 ## TODO
 - abrir ticket de suporte IPRJ (alunos tambem devem): https://atendimento.iprj.uerj.br
